@@ -1,0 +1,48 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wish Maker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#fdeef0;color:#52283a}
+main{max-width:480px;margin:auto;padding:20px 16px}h1{text-align:center;color:#b4365a}
+.card{display:block;width:100%;background:#fff;border:1px solid #f1c9d2;border-radius:18px;padding:20px;margin:12px 0;font-size:19px;text-align:left;color:inherit;cursor:pointer}.card:disabled{opacity:.55}
+label{display:block;margin:12px 0 4px;font-weight:600}input,textarea{width:100%;padding:12px;border:1px solid #e3b4c0;border-radius:12px;font:inherit;background:#fff}textarea{min-height:150px}
+.btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:30px;background:#b4365a;color:#fff;font:600 17px inherit;cursor:pointer}.alt{background:#fff;color:#b4365a;border:1px solid #b4365a}
+iframe{border:0;width:100%;height:100%;display:block}.full{position:fixed;inset:0;background:#fdeef0;z-index:5}.close{position:fixed;z-index:6;left:50%;bottom:12px;translate:-50% 0;width:auto;padding:10px 24px}
+#msg{min-height:22px;color:#a01535;text-align:center}
+</style></head><body><main id="app"></main>
+<script>
+// ===== Supabase: শুধু এই দুই লাইন বসান =====
+const SB_URL='https://fmbwejsvhsjewpesecnp.supabase.co';   
+const SB_KEY='sb_publishable_OXYuEr4canhOzVTAdB8yHw_Z737V26L';   
+// =========================================
+const $=s=>document.querySelector(s),app=$('#app');
+const TYPES={birthday:{icon:'🎂',name:'Birthday',file:'birthday-template.html'},newyear:{icon:'🎆',name:'New Year',file:'newyear-template.html'}};
+let type,data,photos=[];
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
+// user-এর লেখা থেকে HTML বাদ দেওয়া
+const clean=(v,max=200)=>String(v??'').replace(/</g,'‹').replace(/>/g,'›').slice(0,max);
+function safe(d){return{name:clean(d.name,40),from:clean(d.from,40),date:clean(d.date,40),year:clean(d.year,4),passcode:String(d.passcode||'').replace(/\D/g,'').slice(0,8)||'1234',song:'',songTitle:'Our Song',artist:'',
+photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)).slice(0,12),letter:clean(d.letter,6000),newYearLetter:clean(d.newYearLetter,6000)}}
+async function frame(t,d){const html=await(await fetch(TYPES[t].file)).text();const cfg='const CONFIG='+JSON.stringify(safe(d))+';';
+const f=document.createElement('iframe');f.sandbox='allow-scripts';f.allow='autoplay';f.srcdoc=html.replace(/const CONFIG=\{[\s\S]*?\n\};/,()=>cfg);return f}
+function home(){app.innerHTML='<h1>কাকে কী wish করবেন?</h1>'+Object.entries(TYPES).map(([k,v])=>`<button class="card" data-t="${k}">${v.icon} <b>${v.name}</b><br><small>Free</small></button>`).join('')+'<button class="card" disabled>💍 <b>Anniversary</b><br><small>শীঘ্রই আসছে</small></button>';
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;photos=[];form()})}
+const field=(id,label,ph='',extra='')=>`<label for="${id}">${label}</label><input id="${id}" placeholder="${ph}" ${extra}>`;
+function form(){const bd=type=='birthday';app.innerHTML=`<h1>${TYPES[type].icon} ${TYPES[type].name}</h1>
+${field('name','যাকে পাঠাবেন তার নাম','নাম','maxlength="40"')}${field('from','আপনার নাম','নাম','maxlength="40"')}
+${bd?field('date','জন্মদিনের তারিখ','January 2')+field('passcode','Passcode (৪–৮ সংখ্যা)','যেমন 2008','inputmode="numeric" maxlength="8"')+'<label for="letter">চিঠি</label><textarea id="letter" maxlength="6000"></textarea><label for="pics">ছবি (সর্বোচ্চ ১২টা)</label><input id="pics" type="file" accept="image/*" multiple><div id="count"></div>'
+:field('year','কোন বছর','2027','inputmode="numeric" maxlength="4" value="2027"')+'<label for="newYearLetter">চিঠি</label><textarea id="newYearLetter" maxlength="6000"></textarea>'}
+<button class="btn alt" id="pre">Preview দেখুন</button><button class="btn" id="make">Link তৈরি করুন</button><div id="msg" role="status"></div><button class="btn alt" id="back">← পেছনে</button>`;
+$('#back').onclick=home;if(bd)$('#pics').onchange=async e=>{$('#count').textContent='ছবি তৈরি হচ্ছে…';photos=[];for(const f of [...e.target.files].slice(0,12)){try{photos.push(await shrink(f))}catch{}}$('#count').textContent=photos.length+'টা ছবি যোগ হয়েছে'};
+$('#pre').onclick=async()=>{if(!read())return;const box=document.createElement('div');box.className='full';box.append(await frame(type,data));const c=document.createElement('button');c.className='btn close';c.textContent='✕ Preview বন্ধ';c.onclick=()=>box.remove();box.append(c);document.body.append(box)};
+$('#make').onclick=create}
+async function shrink(file){const img=await createImageBitmap(file),k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+function read(){const v=id=>($('#'+id)?.value||'').trim();data={name:v('name'),from:v('from'),date:v('date'),year:v('year'),passcode:v('passcode'),letter:v('letter'),newYearLetter:v('newYearLetter'),photos};
+const bad=!data.name||!data.from?'দুজনের নাম দিন':type=='birthday'&&!/^\d{4,8}$/.test(data.passcode)?'Passcode ৪–৮টা সংখ্যা দিন':!(data.letter||data.newYearLetter)?'চিঠি লিখুন':'';$('#msg').textContent=bad;return!bad}
+async function create(){if(!read())return;if(!SB_URL||!SB_KEY){$('#msg').textContent='Link বানাতে আগে Supabase বসাতে হবে। Preview এখনই চলবে।';return}
+const b=$('#make');b.disabled=true;b.textContent='তৈরি হচ্ছে…';
+try{const id=await rpc('create_wish',{p_type:type,p_data:safe(data)});done(location.origin+location.pathname+'?w='+id)}catch(e){console.error(e);$('#msg').textContent='তৈরি হয়নি। Internet দেখে আবার চেষ্টা করুন।';b.disabled=false;b.textContent='Link তৈরি করুন'}}
+function done(url){app.innerHTML=`<h1>🎉 তৈরি হয়ে গেছে!</h1><input id="url" readonly value="${url}"><button class="btn" id="copy">Link copy করুন</button><button class="btn alt" id="share">Share করুন</button><button class="btn alt" id="again">আরেকটা বানান</button>`;
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch{$('#url').select();document.execCommand('copy')}$('#copy').textContent='Copy হয়েছে ✓'};
+$('#share').onclick=()=>navigator.share?navigator.share({url}):$('#copy').click();$('#again').onclick=home}
+async function view(id){app.innerHTML='<h1>খুলছে… 💌</h1>';try{const[w]=await rpc('get_wish',{p_id:id});if(!w||!TYPES[w.type])throw 0;const box=document.createElement('div');box.className='full';box.append(await frame(w.type,w.data));document.body.append(box)}catch{app.innerHTML='<h1>এই link-টা পাওয়া যায়নি 😢</h1>'}}
+const id=new URLSearchParams(location.search).get('w');id?view(id):home();
+</script></body></html>

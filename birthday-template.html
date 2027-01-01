@@ -280,7 +280,7 @@ $('#mu').onclick=()=>{a.paused?a.play():a.pause();$('#mu').textContent=a.paused?
 function spark(x,y,dx,dy,ms,size){const e=document.createElement('span');e.className='sp';e.textContent='♥';e.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px`;document.body.append(e);e.animate([{opacity:.9},{translate:`${dx}px ${dy}px`,opacity:0}],{duration:ms,easing:'ease-out'}).onfinish=()=>e.remove()}
 addEventListener('pointerdown',e=>{for(let k=0;k<5;k++)spark(e.clientX,e.clientY,Math.cos(k*1.256)*45,Math.sin(k*1.256)*45,500,15)});
 setInterval(()=>{if(!document.hidden)spark(Math.random()*innerWidth,innerHeight,Math.random()*60-30,-innerHeight*.8,6000,12+Math.random()*16)},2400);
-show('lock');
+show(CONFIG.passcode?'lock':'ask');
 </script><style>
 .s>*{translate:calc(var(--px,0)*var(--z,5px)) calc(var(--py,0)*var(--z,4px))}
 .s>h1{--z:11px}.s>svg.c,.s>.gifts,.s>.cake,.s>.two,.s>.fin{--z:-7px}

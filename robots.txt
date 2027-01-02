@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wishora.irefi.xyz/sitemap.xml

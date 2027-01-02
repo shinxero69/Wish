@@ -42,6 +42,13 @@ dialog .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}dialog .row butt
 #photos.ring{position:relative;display:block;height:250px;perspective:900px;transform-style:preserve-3d}#photos.ring img{position:absolute;left:calc(50% - 70px);top:20px;width:140px;height:180px;rotate:none;animation:ring 16s linear infinite;animation-delay:calc(var(--i)*-16s/var(--n))}
 dialog select{width:100%;padding:8px;border-radius:8px}
 @keyframes bloom{from{transform:rotateZ(var(--a)) rotateX(-88deg) scale(.15)}}@keyframes ring{from{transform:rotateY(0) translateZ(150px)}to{transform:rotateY(360deg) translateZ(150px)}}
+.back{transform:translateZ(0)}.paper{transform:translateZ(2px);transition:translate .45s}.front{transform:translateZ(6px)}.flap{transform:translateZ(8px);transition:transform .6s .45s}
+.open .paper{transition:translate .9s .5s cubic-bezier(.2,.9,.2,1)}.open .flap{transform:translateZ(1px) rotateX(180deg);transition:transform .7s}
+@media(min-width:1024px){main{display:grid;grid-template:"h h" auto "n s" minmax(0,1fr)/230px minmax(0,1fr);gap:24px;padding:24px 48px}main:has(nav[hidden]){grid-template-columns:0 minmax(0,1fr);column-gap:0}header{grid-area:h}.stage{grid-area:s}
+nav{grid-area:n;flex-direction:column;overflow-y:auto;min-height:0}nav button{margin:0!important;text-align:left;padding:11px 20px;font-size:16px}
+.logo{font-size:34px}.pill{font-size:15px;padding:9px 20px}.env{width:min(620px,42vw,78vh)}#to{font-size:46px}#hint{font-size:17px}
+article{max-width:1160px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:56px;align-content:start;padding:64px}article h2{grid-area:1/1}#body{grid-area:2/1}#sign{grid-area:3/1}#days{grid-area:4/1}#ask{grid-area:5/1}article .bouquet{grid-area:1/2/3/3}#photos{grid-area:3/2/6/3}
+dialog{width:760px}dialog form{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}dialog label:has(textarea),dialog .row{grid-column:1/-1}}
 </style></head><body>
 <div class="bg" id="bg"></div><canvas id="fx" aria-hidden="true"></canvas>
 <main>

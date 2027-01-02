@@ -281,7 +281,7 @@ const down=soft('translateY(-40px)'),up=soft('translateY(50px)'),grow=soft('scal
 const HOW={nyletter:up,ny:grow,ask:grow,wrong:shake,no:shake,sure:grow,hb:down,gifts:up,cake:grow,mem:down,letter:up,pops:up,love:side,bloom:up,coup:side,when:soft('translateX(-50px)'),vow:up,hug:grow,mine:grow,end:soft('scale(.97)')};
 function enter(n){if(!HOW[n]||matchMedia('(prefers-reduced-motion:reduce)').matches)return;M.firstElementChild.animate(HOW[n],{duration:1100,easing:'cubic-bezier(.22,1,.36,1)'});
 M.querySelectorAll('.gifts button,.cards button,.bal,.two figure').forEach((k,i)=>k.animate([{translate:'0 30px',opacity:0},{translate:'0 0',opacity:1}],{duration:900,delay:350+i*160,fill:'backwards',easing:'ease-out'}))}
-async function unlock(){if(code!==(CFG.pin||'1234')){code='';show('wrong');return}const P=CFG.photos||[],PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#f6dbe1"/><text x="150" y="158" text-anchor="middle" font-size="22" fill="#9a4a60">Your photo</text></svg>');D={p:Array.from({length:22},(_,i)=>P[i%P.length]||PH),f:P[P.length-1]||PH,l:''};preload();$('#mu').style.display='block';a.play().catch(()=>{});code='';show(CFG.mode=='ny'?'ny':'ask')}
+async function unlock(){if(code!==(CFG.pin||'')){code='';show('wrong');return}const P=CFG.photos||[],PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#f6dbe1"/><text x="150" y="158" text-anchor="middle" font-size="22" fill="#9a4a60">Your photo</text></svg>');D={p:Array.from({length:22},(_,i)=>P[i%P.length]||PH),f:P[P.length-1]||PH,l:''};preload();$('#mu').style.display='block';a.play().catch(()=>{});code='';show(CFG.mode=='ny'?'ny':'ask')}
 M.onclick=e=>{const c=e.target.closest('.cake');if(c){const f=c.querySelector('.fm:not([display])');if(f){f.setAttribute('display','none');if(!c.querySelector('.fm:not([display])')){$('#w').textContent='Yay! I hope it all comes true.';$('#cut').hidden=false;rain()}}return}
 const t=e.target.closest('button');if(!t)return;const d=t.dataset;
 if(d.k!=null){if(code.length>3)return;code=d.k=='⌫'?code.slice(0,-1):code+d.k;show('lock');if(code.length==4){unlock()}}
@@ -299,7 +299,7 @@ $('#mu').onclick=()=>{a.paused?a.play():a.pause();$('#mu').textContent=a.paused?
 function spark(x,y,dx,dy,ms,size){const e=document.createElement('span');e.className='sp';e.textContent='♥';e.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px`;document.body.append(e);e.animate([{opacity:.9},{translate:`${dx}px ${dy}px`,opacity:0}],{duration:ms,easing:'ease-out'}).onfinish=()=>e.remove()}
 addEventListener('pointerdown',e=>{for(let k=0;k<5;k++)spark(e.clientX,e.clientY,Math.cos(k*1.256)*45,Math.sin(k*1.256)*45,500,15)});
 setInterval(()=>{if(!document.hidden)spark(Math.random()*innerWidth,innerHeight,Math.random()*60-30,-innerHeight*.8,6000,12+Math.random()*16)},2400);
-show('lock');
+(CFG.pin?show('lock'):unlock());
 </script><style>
 .s>*{translate:calc(var(--px,0)*var(--z,5px)) calc(var(--py,0)*var(--z,4px))}
 .s>h1{--z:11px}.s>svg.c,.s>.gifts,.s>.cake,.s>.two,.s>.fin{--z:-7px}
@@ -824,7 +824,7 @@ const btn=document.createElement('button');btn.id='cz';btn.textContent='✎ Cust
 btn.onclick=()=>{const p=document.createElement('div');p.id='cp';const names={lock:'Passcode screen picture',wrong:'Wrong passcode picture',ask:'Question picture',no:'"No" picture',sure:'"Are you sure" picture',gif:'Music picture'};
 const field=(label,el)=>{const l=document.createElement('label');l.textContent=label;p.append(l,el);return el};
 const inp=(label,key,tag='input')=>{const e=field(label,document.createElement(tag));e.value=CFG[key]||'';e.oninput=()=>CFG[key]=e.value;return e};
-inp('Their name','to');inp('Your name','from');inp('Passcode (4 digits)','pin').maxLength=4;
+inp('Their name','to');inp('Your name','from');inp('Passcode: 4 digits (leave empty to switch off)','pin').maxLength=4;
 if(CFG.mode=='ny')inp('New Year letter','nyletter','textarea');else inp('Birthday letter','letter','textarea');
 const file=(label,accept,fn,multi)=>{const e=field(label,document.createElement('input'));e.type='file';e.accept=accept;e.multiple=!!multi;e.onchange=()=>fn([...e.files])};
 if(CFG.mode!='ny')file(`Your photos, up to 22 (${(CFG.photos||[]).length} added)`,'image/*',async f=>CFG.photos=await Promise.all(f.slice(0,22).map(x=>shrink(x,600,'image/jpeg'))),1);

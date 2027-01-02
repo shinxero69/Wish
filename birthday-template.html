@@ -271,7 +271,7 @@ M.querySelectorAll('.gifts button,.cards button,.bal,.two figure').forEach((k,i)
 async function unlock(){if(code===CONFIG.passcode){const PH='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgcng9IjQwIiBmaWxsPSIjZjNkOWUwIi8+PHRleHQgeD0iMTUwIiB5PSIxOTAiIGZvbnQtc2l6ZT0iMTEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn5O3PC90ZXh0Pjwvc3ZnPg==';D={p:Array.from({length:22},(_,i)=>CONFIG.photos[i%CONFIG.photos.length]||PH),f:CONFIG.photos[0]||PH,l:CONFIG.letter};preload();$('#mu').style.display='block';code='';show('ask')}else{code='';show('wrong')}}
 M.onclick=e=>{const c=e.target.closest('.cake');if(c){const f=c.querySelector('.fm:not([display])');if(f){f.setAttribute('display','none');if(!c.querySelector('.fm:not([display])')){$('#w').textContent='Yay! I hope it all comes true.';$('#cut').hidden=false;rain()}}return}
 const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-if(d.k!=null){if(code.length>=CONFIG.passcode.length)return;code=d.k=='⌫'?code.slice(0,-1):code+d.k;show('lock');if(code.length==CONFIG.passcode.length){unlock()}}
+if(d.k!=null){if(code.length>=CONFIG.passcode.length)return;code=d.k=='⌫'?code.slice(0,-1):code+d.k;(CONFIG.passcode?show('lock'):unlock());if(code.length==CONFIG.passcode.length){unlock()}}
 else if(d.go){if(d.go=='mem')al=0;if(d.go=='love')ri=0;if(d.go=='bloom')fl=0;const l=t.querySelector('.lid');if(l){l.animate([{},{translate:'0 -30px',rotate:'-12deg'}],{duration:420,fill:'forwards'});rain();setTimeout(()=>show(d.go),1350)}else show(d.go)}
 else if(d.fl){fl++;show('bloom');if(fl==7)rain()}
 else if(d.al){al++;show('mem')}else if(d.st){gi+=+d.st;show('mem')}else if(d.gi){gi=+d.gi;show('mem')}

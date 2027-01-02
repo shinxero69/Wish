@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A surprise for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;font:17px/1.7 Fraunces,'Hind Siliguri',serif;color:#fff;background:radial-gradient(circle at 50% 20%,var(--a),#0d0718 75%) fixed;--a:#5b1f5e;overflow-x:hidden}body.ny{--a:#14306b}
+canvas{position:fixed;inset:0;pointer-events:none}main{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 18px 90px;text-align:center;perspective:900px}
+#scene{width:min(900px,100%);display:flex;flex-direction:column;align-items:center;gap:18px;animation:in .8s cubic-bezier(.2,.9,.2,1)}h1{font-size:clamp(30px,6vw,60px);margin:0;line-height:1.15}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}.go{background:#fff;color:#1c1230;border-radius:99px;padding:12px 34px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%}.card{min-height:150px;border-radius:20px;padding:18px;background:#ffffff18;border:1px solid #fff3;display:grid;place-content:center;transition:transform .6s,background .3s;overflow-wrap:anywhere}.card.on{transform:rotateY(360deg);background:#fff;color:#1c1230}
+.paper{background:#fffaf2;color:#33182a;border-radius:8px;padding:clamp(24px,6vw,56px);white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;width:min(660px,100%);box-shadow:0 30px 60px #0008}
+.box{width:140px;height:140px;position:relative;transform-style:preserve-3d;animation:spin 9s linear infinite;margin:50px}.box i{position:absolute;inset:0;background:linear-gradient(90deg,#e83e61 42%,#ffd27a 42% 58%,#e83e61 58%);border:1px solid #fff4}
+.cake{position:relative;width:240px;height:190px}.cake i{position:absolute;left:0;right:0;bottom:0;height:80px;border-radius:16px;background:linear-gradient(#fff2e6 24%,#ff8fab 24%)}.cake i+i{left:40px;right:40px;bottom:76px;height:60px}.cake b{position:absolute;bottom:134px;width:8px;height:34px;background:#ffd27a}.cake b::after{content:"";position:absolute;left:-3px;top:-20px;width:14px;height:20px;border-radius:50% 50% 45% 45%;background:#ffb703;box-shadow:0 0 18px 6px #ffb70399;animation:flame .4s infinite alternate}.out b::after{display:none}
+#photos{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}#photos img{width:240px;height:290px;object-fit:cover;background:#fff;padding:10px 10px 34px;rotate:-3deg}#photos img:nth-child(even){rotate:3deg}
+input{font:inherit;text-align:center;padding:10px;border-radius:12px;border:0;width:180px}
+@keyframes in{from{opacity:0;transform:translateY(60px) rotateX(18deg)}}@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}@keyframes flame{to{scale:1.15 .9}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><canvas id="c"></canvas><main><div id="scene"></div></main><audio id="au" loop></audio>
+<script>
+const MODE='birthday';
+const CONFIG={
+  name:'You', from:'Me', date:'', year:'2027', passcode:'', song:'', photos:[], letter:'Happy birthday!', newYearLetter:'Happy New Year!', reasons:[], flowerMessages:[], coupons:[], whenCards:[], vows:''
+};
+const C=CONFIG,S=document.getElementById('scene'),ny=MODE==='newyear';if(ny)document.body.className='ny';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;S.append(e);return e};
+const grid=(list,front,back)=>{const g=el('div','grid');list.forEach((v,i)=>{const b=document.createElement('button');b.className='card';b.textContent=front(v,i);b.onclick=()=>{const on=b.classList.toggle('on');b.textContent=on?back(v,i):front(v,i);if(on)pop(b)};g.append(b)})};
+const cv=document.getElementById('c'),x=cv.getContext('2d');let P=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function fire(px,py,n=70){const h=Math.random()*360;for(let i=0;i<n;i++){const a=Math.random()*6.3,s=Math.random()*6+1;P.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:90,h:h+Math.random()*60})}}
+const pop=b=>{const r=b.getBoundingClientRect();fire(r.x+r.width/2,r.y+r.height/2,30)};
+(function draw(){x.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.vx*=.98;x.fillStyle=`hsl(${p.h} 95% 68% / ${p.l/90})`;x.fillRect(p.x,p.y,4,4);return--p.l>0});requestAnimationFrame(draw)})();
+const text=(t,v)=>()=>{el('h1',0,t);el('div','paper',v)};
+const scenes=[()=>{el('h1',0,`${C.name}, this is for you`);const b=el('div','box');['','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'].forEach(t=>{const f=document.createElement('i');f.style.transform=t+' translateZ(70px)';b.append(f)});el('p',0,`From ${C.from}`);
+ const pin=C.passcode?el('input'):null;if(pin){pin.placeholder='Passcode';pin.inputMode='numeric'}const m=el('p');return()=>{if(pin&&pin.value!==C.passcode){m.textContent='Wrong passcode';return false}if(C.song){const a=document.getElementById('au');a.src=C.song;a.play().catch(()=>{})}}}];
+if(ny)scenes.push(()=>{el('h1',0,`Happy New Year ${C.year}`);el('p',0,'Tap anywhere for fireworks');for(let i=0;i<5;i++)setTimeout(()=>fire(Math.random()*cv.width,Math.random()*cv.height*.6),i*350)},text('My wish for you',C.newYearLetter||C.letter));
+else{scenes.push(()=>{el('h1',0,`Happy birthday, ${C.name}`);if(C.date)el('p',0,C.date);const k=el('button','cake');k.setAttribute('aria-label','Blow out the candles');k.innerHTML='<i></i><i></i>'+[70,115,160].map(l=>`<b style="left:${l}px"></b>`).join('');const h=el('p',0,'Make a wish, then tap the cake');k.onclick=()=>{k.classList.add('out');h.textContent='Your wish is on its way';for(let i=0;i<4;i++)setTimeout(()=>fire(Math.random()*cv.width,cv.height*.35),i*250)}},text('A letter for you',C.letter||C.newYearLetter));
+ if(C.reasons.length)scenes.push(()=>{el('h1',0,'Reasons I love you');grid(C.reasons,v=>v[0],v=>v[1])});
+ if(C.flowerMessages.length)scenes.push(()=>{el('h1',0,'Pick a flower');grid(C.flowerMessages,(v,i)=>'🌹🌻🌸🌼🪻🌷💐'.match(/./gu)[i%7],v=>v)});
+ if(C.coupons.length)scenes.push(()=>{el('h1',0,'Your gift coupons');grid(C.coupons,v=>'🎟 '+v[0],v=>v[1])});
+ if(C.whenCards.length)scenes.push(()=>{el('h1',0,'Open when…');grid(C.whenCards,v=>v[0],v=>v[1])});
+ if(C.vows)scenes.push(text('My promises',C.vows))}
+if(C.photos.length)scenes.push(()=>{el('h1',0,'Our moments');const g=el('div');g.id='photos';for(const p of C.photos){const i=new Image();i.src=p;i.alt='A memory';g.append(i)}});
+scenes.push(()=>{el('h1',0,'With all my love');el('p',0,C.from);fire(cv.width/2,cv.height/3,160)});
+let n=0;function show(){S.replaceChildren();S.style.animation='none';S.offsetWidth;S.style.animation='';const check=scenes[n]();const b=el('button','go',n===0?'Open':n===scenes.length-1?'Play again':'Next');b.onclick=()=>{if(check&&check()===false)return;n=(n+1)%scenes.length;show();scrollTo(0,0)}}show();
+addEventListener('pointerdown',e=>ny&&fire(e.clientX,e.clientY));
+</script></body></html>

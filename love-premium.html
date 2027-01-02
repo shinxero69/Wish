@@ -190,6 +190,7 @@ $('edit').onclick=()=>{keys.forEach(k=>F[k].value=C[k]);$('dlg').showModal()};
 $('dlg').onclose=()=>{if($('dlg').returnValue==='ok'){grab();show()}};
 $('copy').onclick=async()=>{grab();const u=location.href.split('#')[0]+'#'+btoa(unescape(encodeURIComponent(JSON.stringify(C))));try{await navigator.clipboard.writeText(u);$('copy').textContent='Link copied'}catch{prompt('Copy this link',u)}show()};
 if(window.LETTER&&!window.BUILDER)$('edit').hidden=$('nav').hidden=true;
-if(window.BUILDER){const mk=(t,f)=>{const b=document.createElement('button');b.className='pill';b.textContent=t;b.onclick=f;$('edit').after(' ',b)};mk('Back',()=>parent.postMessage({sealedClose:1},'*'));mk('Create link',()=>{if(!C.name||!C.from){$('edit').click();return}parent.postMessage({sealed:C},'*')})}
+if(window.BUILDER){const mk=(t,f)=>{const b=document.createElement('button');b.className='pill';b.textContent=t;b.onclick=f;$('edit').after(' ',b)};mk('Back',()=>parent.postMessage({sealedClose:1},'*'));const btn=$('copy'),send=()=>{if(!C.name||!C.from){btn.textContent='Fill in To and From first';if(!$('dlg').open)$('edit').click();return}btn.textContent='Creating…';btn.disabled=true;parent.postMessage({sealed:C},'*');setTimeout(()=>{btn.disabled=false;btn.textContent='Create link'},12000)};
+btn.textContent='Create link';btn.onclick=()=>{grab();send()};mk('Create link',send)}
 addEventListener('resize',()=>{size();seed()});size();show();requestAnimationFrame(loop);
 </script></body></html>

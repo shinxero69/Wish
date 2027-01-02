@@ -833,4 +833,4 @@ inp('Song link (mp3). Leave empty for the built-in song','song');file('Or add yo
 const h=document.createElement('label');h.textContent='Words on this page (open each page and press Customize to change its words)';p.append(h);
 const seen={};for(const o of texts()){const orig=Object.keys(t).find(k=>t[k]===o.k)||o.k;if(seen[orig])continue;seen[orig]=1;const e=document.createElement('input');e.value=o.k;e.oninput=()=>t[orig]=e.value;p.append(e)}
 const act=(label,type)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(type){CFG.t=t;parent.postMessage({dlx:type,cfg:CFG},'*');b.textContent='Please wait…'}else p.remove()};p.append(b)};
-act('Save and preview','reload');act('Create link','create');act('Exit editor','exit');act('Close panel');document.body.append(p)}})()</script></body></html>
+act('Save and preview','reload');act('Create link','create');act('Exit editor','exit');act('Close panel');document.body.append(p)}})()</script><script src="fx.js" data-split="0"></script></body></html>

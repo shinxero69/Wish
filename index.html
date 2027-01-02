@@ -120,6 +120,10 @@ app.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>{type=b.dataset.mak
 async function openWish(id,pin=''){let w;try{w=await rpc('open_wish',{p_id:id,p_pin:pin})}catch{const[x]=await rpc('get_wish',{p_id:id});return x}
 if(!w?.locked)return w;return new Promise(res=>{app.innerHTML=`<form class="gate"><img alt="" width="220"><h2>This surprise is locked</h2><label for="gp">Passcode</label><input id="gp" inputmode="numeric" maxlength="8" required><button class="btn">Open</button><p role="alert">${w.wait?'Too many tries. Wait 10 minutes.':pin?'That passcode is not right.':''}</p></form>`;
 app.querySelector('img').src=String(w.art||'').startsWith('data:image/')?w.art:'lock.svg';app.querySelector('form').onsubmit=e=>{e.preventDefault();res(openWish(id,app.querySelector('#gp').value))}})}
+let sealedBox;
+async function openSealed(){sealedBox=document.createElement('div');sealedBox.className='full';sealedBox.append(await frame('sealed',{},true));document.body.append(sealedBox)}
+async function makeSealed(d){if(!session)return login(()=>makeSealed(d));try{const id=await rpc('create_wish',{p_type:'sealed',p_data:d});sealedBox.remove();done(location.origin+location.pathname+'?w='+id)}catch(e){alert('Could not create the link: '+String(e.message).slice(0,250))}}
+addEventListener('message',e=>{if(!sealedBox||e.source!==sealedBox.querySelector('iframe').contentWindow)return;if(e.data.sealedClose)sealedBox.remove();if(e.data.sealed)makeSealed(e.data.sealed)});
 const tilt=(x,y)=>{const r=document.documentElement.style,c=v=>Math.max(-.6,Math.min(.6,v));r.setProperty('--mx',c(x));r.setProperty('--my',c(y))};
 function gyro(){addEventListener('deviceorientation',e=>{if(e.gamma!=null)tilt(e.gamma/45,(e.beta-45)/45)})}
 addEventListener('pointermove',e=>tilt(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
@@ -270,4 +274,4 @@ plan();
 <script>refresh=()=>{const o=$('#occ');if(o)home(o.dataset.c)};
 const baseStep=renderStep;renderStep=function(){baseStep();const f=$('#from');if(!['newyear','bfree'].includes(type)||!f||$('#passcode'))return;const w=document.createElement('div');w.className='field';w.innerHTML='<label for="passcode">Passcode (optional, off when empty)</label><input id="passcode" inputmode="numeric" maxlength="8">';const p=w.querySelector('input');p.value=draft.passcode||'';p.oninput=()=>draft.passcode=p.value;f.closest('.field').after(w)};
 refresh();</script>
-</body></html>
+<script src="fx.js" data-kind="site"></script></body></html>

@@ -193,4 +193,4 @@ if(window.LETTER&&!window.BUILDER)$('edit').hidden=$('nav').hidden=true;
 if(window.BUILDER){const mk=(t,f)=>{const b=document.createElement('button');b.className='pill';b.textContent=t;b.onclick=f;$('edit').after(' ',b)};mk('Back',()=>parent.postMessage({sealedClose:1},'*'));const btn=$('copy'),send=()=>{if(!C.name||!C.from){btn.textContent='Fill in To and From first';if(!$('dlg').open)$('edit').click();return}btn.textContent='Creating…';btn.disabled=true;parent.postMessage({sealed:C},'*');setTimeout(()=>{btn.disabled=false;btn.textContent='Create link'},12000)};
 btn.textContent='Create link';btn.onclick=()=>{grab();send()};mk('Create link',send)}
 addEventListener('resize',()=>{size();seed()});size();show();requestAnimationFrame(loop);
-</script></body></html>
+</script><script src="fx.js" data-kind="heart"></script></body></html>

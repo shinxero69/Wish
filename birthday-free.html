@@ -41,4 +41,4 @@ if(C.photos.length)scenes.push(()=>{el('h1',0,'Our moments');const g=el('div');g
 scenes.push(()=>{el('h1',0,'With all my love');el('p',0,C.from);fire(cv.width/2,cv.height/3,160)});
 let n=0;function show(){S.replaceChildren();S.style.animation='none';S.offsetWidth;S.style.animation='';const check=scenes[n]();const b=el('button','go',n===0?'Open':n===scenes.length-1?'Play again':'Next');b.onclick=()=>{if(check&&check()===false)return;n=(n+1)%scenes.length;show();scrollTo(0,0)}}show();
 addEventListener('pointerdown',e=>ny&&fire(e.clientX,e.clientY));
-</script></body></html>
+</script><script src="fx.js" data-kind="confetti"></script></body></html>
